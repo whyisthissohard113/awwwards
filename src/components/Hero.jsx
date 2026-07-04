@@ -1,4 +1,4 @@
-import {useEffect, useRef, useState} from "react";
+import {useRef, useState} from "react";
 import Button from "./Button.jsx";
 import {TiLocationArrow} from "react-icons/ti";
 import {useGSAP} from "@gsap/react";
@@ -10,11 +10,11 @@ gsap.registerPlugin(ScrollTrigger);
 const Hero = () => {
     const [currentIndex, setCurrentIndex] = useState(1);
     const [hasClicked, setHasClicked] = useState(false);
-    const [isLoading, setIsLoading] = useState(true);
     const [loadedVideos, setLoadedVideos] = useState(0);
 
     const totalVideos = 3;
     const nextVideoRef = useRef(null);
+    const isLoading = loadedVideos < totalVideos;
 
     const handleVideoLoad = () => {
         setLoadedVideos((prev) => prev + 1);
@@ -26,12 +26,6 @@ const Hero = () => {
         setHasClicked(true);
         setCurrentIndex(upcomingVideoIndex);
     }
-
-    useEffect(() => {
-        if (loadedVideos === totalVideos) {
-            setIsLoading(false);
-        }
-    }, [loadedVideos]);
 
 
     useGSAP(() => {
@@ -95,6 +89,7 @@ const Hero = () => {
                             loop
                             muted
                             id="current-video"
+                            preload="auto"
                             className="size 64 origin-center scale-150 object-cover object-center"
                             onLoadedData={handleVideoLoad}
                             />
@@ -107,17 +102,18 @@ const Hero = () => {
                         loop
                         muted
                         id="next-video"
+                        preload="auto"
                         className="absolute-center invisible absolute z-20 size-64 object-cover object-center"
                         onLoadedData={handleVideoLoad}
                     />
 
                     <video
-                        src={getVideoSrc(
-                            currentIndex === totalVideos - 1 ? 1 : currentIndex
-                        )}
+                        src={getVideoSrc(currentIndex)}
                         autoPlay
                         loop
                         muted
+                        preload="auto"
+                        fetchpriority="high"
                         className="absolute left-0 top-0 size-full object-cover object-center"
                         onLoadedData={handleVideoLoad}
                     />

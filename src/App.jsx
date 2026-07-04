@@ -1,23 +1,23 @@
-import React from 'react'
+import { lazy, Suspense } from 'react';
 import Hero from "./components/Hero.jsx";
-import About from "./components/About.jsx";
 import Navbar from "./components/Navbar.jsx";
-import Features from "./components/Features.jsx";
-import Story from "./components/Story.jsx";
-import Contact from "./components/Contact.jsx";
-import Footer from "./components/Footer.jsx";
+
+const About = lazy(() => import("./components/About.jsx"));
+const Features = lazy(() => import("./components/Features.jsx"));
+const Story = lazy(() => import("./components/Story.jsx"));
+const Contact = lazy(() => import("./components/Contact.jsx"));
+const Footer = lazy(() => import("./components/Footer.jsx"));
 
 const App = () => {
     return (
-        <main className={"relative min-h-screen w-screen overflow-x-hidden"}>
+        <main className="relative min-h-screen w-screen overflow-x-hidden">
             <Navbar/>
             <Hero />
-            <About />
-            <Features />
-            <Story/>
-            <Contact/>
-            <Footer/>
-
+            <Suspense fallback={null}><About /></Suspense>
+            <Suspense fallback={null}><Features /></Suspense>
+            <Suspense fallback={null}><Story/></Suspense>
+            <Suspense fallback={null}><Contact/></Suspense>
+            <Suspense fallback={null}><Footer/></Suspense>
         </main>
     )
 }

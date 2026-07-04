@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Button from "./Button.jsx";
 import { TiLocationArrow } from "react-icons/ti";
 import {useWindowScroll} from "react-use";
@@ -10,46 +10,29 @@ const Navbar = () => {
     const [isAudioPlaying, setIsAudioPlaying] = useState(false);
     const [isIndicatorActive, setIsIndicatorActive] = useState(false);
 
-    const [lastScrollY, setLastScrollY] = useState(0);
-    const [isNavVisible, setIsNavVisible] = useState(false);
-
     const navContainerRef = useRef(null);
     const audioElementRef = useRef(null);
+    const lastScrollY = useRef(0);
 
     const {y : currentScrollY } = useWindowScroll();
 
     useEffect(() => {
-        if (!navContainerRef.current) return;
+        const nav = navContainerRef.current;
+        if (!nav) return;
 
         if (currentScrollY === 0) {
-            setIsNavVisible(true);
-            navContainerRef.current.classList.remove("floating-nav");
-        } else if (currentScrollY > lastScrollY) {
-            setIsNavVisible(false);
-            navContainerRef.current.classList.add("floating-nav");
-
-        } else if (currentScrollY < lastScrollY) {
-            setIsNavVisible(false);
-            navContainerRef.current.classList.add("floating-nav");
+            nav.classList.remove("floating-nav");
+            gsap.to(nav, { y: 0, opacity: 1, duration: 0.2 });
+        } else if (currentScrollY > lastScrollY.current) {
+            nav.classList.add("floating-nav");
+            gsap.to(nav, { y: -100, opacity: 0, duration: 0.2 });
+        } else if (currentScrollY < lastScrollY.current) {
+            nav.classList.add("floating-nav");
+            gsap.to(nav, { y: 0, opacity: 1, duration: 0.2 });
         }
 
-        else {
-            setIsNavVisible(true);
-            navContainerRef.current.classList.remove("floating-nav");
-        }
-
-        setLastScrollY(currentScrollY);
-    }, [currentScrollY, lastScrollY]);
-
-    useEffect(() => {
-        gsap.to(navContainerRef.current, {
-            y: isNavVisible ? 0 : -100,
-            opacity: isNavVisible ? 1 : 0,
-            duration: 0.2,
-
-        })
-
-    }, [isNavVisible]);
+        lastScrollY.current = currentScrollY;
+    }, [currentScrollY]);
 
     const toggleAudioIndicator = () => {
         setIsAudioPlaying((prev) => !prev);
@@ -57,11 +40,16 @@ const Navbar = () => {
     };
 
     useEffect(() => {
-        if (!audioElementRef.current) return;
+        const audio = audioElementRef.current;
+        if (!audio) return;
 
         isAudioPlaying
-            ? audioElementRef.current.play()
-            : audioElementRef.current.pause();
+            ? audio.play()
+            : audio.pause();
+
+        return () => {
+            audio.pause();
+        };
     }, [isAudioPlaying]);
 
     return (

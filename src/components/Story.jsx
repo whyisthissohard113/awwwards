@@ -71,6 +71,7 @@ const FloatingImage = () => {
                                     onMouseEnter={handleMouseLeave}
                                     src="/img/entrance.webp"
                                     alt="entrance.webp"
+                                    loading="lazy"
                                     className="object-contain"
                                 />
                             </div>
